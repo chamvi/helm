@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/chamvi/helm/compare/agent-app-0.2.0...agent-app-0.2.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* **agent-app:** document the chamvi 0.13 upgrade ([#40](https://github.com/chamvi/helm/issues/40)) ([26af7c6](https://github.com/chamvi/helm/commit/26af7c60ea90023612e157518e36dec88153a5e2))
+
 ## [0.2.0](https://github.com/chamvi/helm/compare/agent-app-0.1.12...agent-app-0.2.0) (2026-11-25)
 
 
