@@ -377,6 +377,14 @@ owns (`BASE_PATH`, `SCHEDULER`, `PUBLIC_URL`, `DEPLOYMENT`, `SANDBOX_*`, `MODEL`
 with 0.11 the app no longer sees `SCHEDULER=false`, and in CronJob mode the Deployment would fire every schedule a
 second time. See [Upgrading to 0.12](https://chamvi.dev/guide/upgrading#upgrading-to-0-12).
 
+chamvi 0.13 ships one store migration (`UuidIds1795856376161`), so 0.12 to 0.13 needs the steps above: steps and
+conversation items get a uuid v7 `id` (the old bigint stays as `sequence`), and once it ran an old process fails every
+step, conversation item and lock insert. It holds ACCESS EXCLUSIVE locks on `chamvi_steps`,
+`chamvi_conversation_items` and `chamvi_lock_tokens` for its whole transaction and rewrites the rows of the first two:
+plan a window on a large database. PostgreSQL 13 or later is required. No env variable, route the chart uses or image
+changes. A realm name in `AUTHUP_REALM` is now sent as `realm_name` (an id as `realm_id`), which needs an authup server
+from 1.0.0-beta.52 on. See [Upgrading to 0.13](https://chamvi.dev/guide/upgrading#upgrading-to-0-13).
+
 ## Sandbox pods
 
 With `sandbox.enabled` the app may run `@chamvi/sandbox-k8s` workspaces in `sandbox.namespace`. Select the provider in
