@@ -387,6 +387,12 @@ plan a window on a large database. PostgreSQL 13 or later is required. No env va
 changes. A realm name in `AUTHUP_REALM` is now sent as `realm_name` (an id as `realm_id`), which needs an authup server
 from 1.0.0-beta.52 on. See [Upgrading to 0.13](https://chamvi.dev/guide/upgrading#upgrading-to-0-13).
 
+chamvi 0.14 ships no store migration, so 0.13 to 0.14 needs none of these steps, and no env variable, route or image
+changes. An app with `@chamvi/chat-whatsapp` should upgrade promptly and install `baileys` 7.2.3: the version 0.13
+pins lets a caller pass as an allowed sender
+([GHSA-gr39-hf76-ppfv](https://github.com/advisories/GHSA-gr39-hf76-ppfv)). See
+[Upgrading to 0.14](https://chamvi.dev/guide/upgrading#upgrading-to-0-14).
+
 ## Sandbox pods
 
 With `sandbox.enabled` the app may run `@chamvi/sandbox-k8s` workspaces in `sandbox.namespace`. Select the provider in
