@@ -1,6 +1,6 @@
 # chamvi monorepo correspondence
 
-Source: `chamvi/chamvi` tag `v0.14.0` (`ef2ddff`, 2026-12-15), packages published on npm at 0.14.0. Verify
+Source: `chamvi/chamvi` tag `v0.14.1` (`9357f65`, 2026-12-16), packages published on npm at 0.14.1. Verify
 against the source, never against the 011 plans, whose quoted contract predates the channels rewrite.
 
 | chamvi | Path in the monorepo | Chart counterpart |
