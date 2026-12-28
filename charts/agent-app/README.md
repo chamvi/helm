@@ -205,6 +205,7 @@ changed bytes under an old pin fail verification after restart. See [approved sk
 | `SANDBOX_GIT_TOKENS` | git tokens for sandbox checkouts and pushes (`[{"host", "path"?, "username"?, "token"}]`) |
 | `GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY`, `GITHUB_WEBHOOK_SECRET` | `githubModule()` |
 | `ENCRYPTION_KEYS` | connections saved in the dashboard (settings-only ones too), and `whatsappModule()` from `@chamvi/chat-whatsapp/module`: the keyring that encrypts stored connection secrets and sessions (settings are stored in plain text) (`<id>:<base64 32-byte key>[,...]`, the first active; keep an old id listed while rotating). Every pod of the release reads the same Secret; losing the key means pairing again |
+| `TELEGRAM_TOKEN` (a named instance: `TELEGRAM_<NAME>_TOKEN`) | `telegramModule()` from `@chamvi/chat-telegram/module` (chamvi 0.15 or newer); its plain options go in `env`: `TELEGRAM_USERS`, `TELEGRAM_CHATS` and `TELEGRAM_REQUIRE_MENTION`. The app pod needs egress to `api.telegram.org:443`, no Ingress or webhook |
 | `OPENCLAW_HOOKS_TOKEN` (with `OPENCLAW_BASE_URL`, `OPENCLAW_CHANNEL`, `OPENCLAW_TO`) | `openclawModule()` |
 | `AUTHUP_SERVER_CLIENT_SECRET` (with `AUTHUP_URL`) | `authupModule()`; its plain options go in `env`: `AUTHUP_SERVER_CLIENT_ID` (default `chamvi-server`), `AUTHUP_REALM` (the realm of chamvi's authup clients, default `master`), `AUTHUP_TIMEOUT_MS` (ms, default 10000) and `AUTHUP_PERMISSION_OWNER` (`realm`, the default, or `client`: the dashboard client owns the `chamvi_*` permissions, for a realm shared by several deployments). With `AUTHUP_URL` set the dashboard offers the authup login as the public client `AUTHUP_CLIENT_ID` (default `chamvi`) |
 
@@ -390,6 +391,20 @@ changes. An app with `@chamvi/chat-whatsapp` should upgrade promptly and install
 pins lets a caller pass as an allowed sender
 ([GHSA-gr39-hf76-ppfv](https://github.com/advisories/GHSA-gr39-hf76-ppfv)). See
 [Upgrading to 0.14](https://chamvi.dev/guide/upgrading#upgrading-to-0-14).
+
+chamvi 0.15 ships one store migration (`StepKindLength1798119362728`). It only widens `chamvi_steps.kind` from 8 to 16
+characters, so 0.14 to 0.15 needs none of the downtime steps above. With `MIGRATE=false`, run `chamvi migrate` with the
+new image before it starts. No env variable the chart sets, route it uses or image changes. Before the upgrade:
+
+- A mail, calendar or GitHub connection saved in the dashboard that points at a private address or uses an unencrypted
+  transport is refused unless `env.CONNECTIONS_ALLOW_PRIVATE` is `"true"`. Hosts set from env or code are not checked.
+- Saved mail, calendar, GitHub, Discord and WhatsApp connections now apply without a new pod: each replica looks for
+  changes every `env.CONNECTIONS_POLL_MS` (default `5000`). Every pod must hold the same `ENCRYPTION_KEYS`.
+- A variable set to whitespace only fails the start; an empty one stays unset.
+- With `AUTHUP_URL`: the `@authup/*` packages move to 1.0.0-beta.83. Read authup's upgrade guide before you upgrade its
+  server.
+
+See [Upgrading to 0.15](https://chamvi.dev/guide/upgrading#upgrading-to-0-15).
 
 ## Sandbox pods
 

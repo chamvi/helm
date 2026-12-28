@@ -1,6 +1,6 @@
 # chamvi monorepo correspondence
 
-Source: `chamvi/chamvi` tag `v0.14.1` (`9357f65`, 2026-12-16), packages published on npm at 0.14.1. Verify
+Source: `chamvi/chamvi` tag `v0.15.0` (`9cd3889`, 2026-12-28), packages published on npm at 0.15.0. Verify
 against the source, never against the 011 plans, whose quoted contract predates the channels rewrite.
 
 | chamvi | Path in the monorepo | Chart counterpart |
@@ -27,6 +27,8 @@ against the source, never against the 011 plans, whose quoted contract predates 
 | `OPENCLAW_*` | `packages/channel-openclaw/src/module/` | README Secrets table |
 | `KNOWLEDGE_MODEL` (optional, the managed collections' embedding model, read only by `knowledgeModule()`), routes `<basePath>/knowledge/collections/...` (`knowledge:read`/`knowledge:write`), since 0.5.1 (chamvi#119) | `packages/knowledge/src/module/`, `packages/knowledge/src/routes/` | README "Knowledge collections" only: plain `env` value, key through `secrets`; no template, values or schema change |
 | `ENCRYPTION_KEYS` (optional, `<id>:<base64 32-byte key>[,...]`, the first active, read when a module resolves the keyring, e.g. `whatsappModule()`, and since 0.9.0 once the dashboard saves a connection), since 0.8.0 (chamvi#165, #166, #167) | `packages/app/src/keyring/` | README Secret table; passes through `secrets` (`agent-app.envFrom`), no template or values change |
+| `CONNECTIONS_ALLOW_PRIVATE` (default `false`), `CONNECTIONS_POLL_MS` (default `5000`), both optional and not secret, since 0.15.0 (chamvi#397, #398) | `packages/app/src/config/schema.ts`, `packages/app/src/modules/` | README upgrade notes; pass through `env`, no template or values change |
+| `TELEGRAM_TOKEN`, `TELEGRAM_USERS`, `TELEGRAM_CHATS`, `TELEGRAM_REQUIRE_MENTION` (named: `TELEGRAM_<NAME>_*`), since 0.15.0 (chamvi#405) | `packages/chat-telegram/src/module/` | README Secret table; the token passes through `secrets`, the rest through `env` |
 | `TOKENS` `permissions`: `"*"` or a list of permission bindings since 0.9.0; the old string list (`["*"]` included) fails the start | `packages/http/src/auth/static-tokens/` | README Secret table and upgrade notes; `ci/manifests/secret.yaml` uses `"*"` |
 | image `ghcr.io/chamvi/node:26`: tini entrypoint, uid 1000, workdir `/app` | `images/node/Dockerfile` | `args` not `command`, the security contexts, `ci/app/Dockerfile` |
 
