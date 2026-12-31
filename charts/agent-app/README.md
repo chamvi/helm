@@ -236,9 +236,21 @@ Requires chamvi 0.5.1 or newer (managed knowledge collections) and `knowledgeMod
 (`'<provider>/<model id>'`, for example `openai/text-embedding-3-small`), which wins over
 `knowledgeModule({ embeddingModel })`; its provider key comes through `secrets` like any model key. Without either,
 creating a managed collection answers 409; declared collections are unaffected. The module serves
-`<basePath>/knowledge/collections/...`, authenticated by the app's tokens (`knowledge:read`, `knowledge:write`), so
-the probes, Ingress and ServiceMonitor need no change. The knowledge repository is in memory, per pod, until a
-persistent backend ships: managed collections are lost on restart and not shared between replicas.
+`<basePath>/knowledge/collections/...`, authenticated by the app's tokens (`chamvi_knowledge_read`, `chamvi_knowledge_write`), so
+the probes, Ingress and ServiceMonitor need no change. Without a backend the
+knowledge repository is in memory, per pod: every restart embeds again, and managed collections are lost and not shared
+between replicas.
+
+`vectorStoreModule()` from `@chamvi/store-db-vector`, next to `knowledgeModule()` in the app's modules, keeps knowledge
+in PostgreSQL with pgvector. This is app code, not a chart value:
+
+- The database behind `DATABASE_URL` needs pgvector 0.8 or later (for example the `pgvector/pgvector:pg18` image).
+- The first migration runs `CREATE EXTENSION IF NOT EXISTS vector`. The app's role must be allowed to create it, or an
+  operator installs the extension beforehand. The migrations run with the store's, so the migrate path is unchanged.
+- Replicas need the store on `DATABASE_URL` too, since the indexing lock lives there. With a memory store beside a shared
+  pgvector database (`vectorStoreModule({ url })`), run one replica.
+
+See [Storage](https://chamvi.dev/guide/knowledge#storage) in the chamvi guide.
 
 ## HTTP
 
